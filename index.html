@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Quiz Quintillizas 💖</title>
+<style>
+body { font-family: Arial, sans-serif; background: linear-gradient(135deg, #ffdde1, #ee9ca7); text-align: center; padding: 20px; }
+#quiz { background: white; padding: 25px; border-radius: 20px; box-shadow: 0 15px 35px rgba(0,0,0,0.2); max-width: 700px; margin: auto; }
+button { display: block; margin: 8px auto; padding: 12px; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: 0.3s; width: 80%; }
+button:hover { transform: scale(1.05); }
+button:disabled { opacity: 0.6; cursor: default; }
+#resultado img { width: 220px; border-radius: 15px; margin-top: 15px; }
+.miku { background-color: #1e90ff; color: white; }
+.nino { background-color: #8a2be2; color: white; }
+.ichika { background-color: #ffd700; color: #333; }
+.yotsuba { background-color: #32cd32; color: white; }
+.itsuki { background-color: #ff4500; color: white; }
+.selected { border: 3px solid black; }
+#progresoContainer { width: 80%; background-color: #eee; border-radius: 10px; margin: 15px auto; height: 20px; }
+#progresoBar { width: 0%; height: 100%; background-color: #ff6b81; border-radius: 10px; transition: width 0.3s; }
+</style>
+</head>
+<body>
+<h1>¿Con cuál quintilliza eres más compatible? 💖</h1>
+<div id="progresoContainer"><div id="progresoBar"></div></div>
+<div id="quiz"></div>
+<br>
+<button id="btnResultado">Ver Resultado</button>
+<button id="btnReiniciar">Reiniciar Quiz</button>
+<div id="resultado"></div>
+
+<script>
+const puntos = { miku:0, nino:0, ichika:0, yotsuba:0, itsuki:0 };
+const datos = {
+  miku:{nombre:"Miku 💙", img:"img/miku.jpg", descripcion:"Eres tranquilo, leal y profundo."},
+  nino:{nombre:"Nino 💜", img:"img/nino.jpg", descripcion:"Eres apasionado y protector."},
+  ichika:{nombre:"Ichika 💛", img:"img/ichika.jpg", descripcion:"Tienes humor y carisma."},
+  yotsuba:{nombre:"Yotsuba 💚", img:"img/yotsuba.jpg", descripcion:"Energético y optimista."},
+  itsuki:{nombre:"Itsuki ❤️", img:"img/itsuki.jpg", descripcion:"Responsable y determinada."}
+};
+
+const preguntas = [
+  {texto:"1. ¿Cuál es tu hobby?", opciones:{ miku:"Escuchar música 🎧", nino:"Cocinar 🍳", ichika:"Dormir 😴", yotsuba:"Hacer deporte ⚽", itsuki:"Estudiar 📚" }},
+  {texto:"2. ¿Cómo eres en grupo?", opciones:{ miku:"Reservado", nino:"Protector", ichika:"Bromista", yotsuba:"Energético", itsuki:"Responsable" }},
+  {texto:"3. ¿Qué plan prefieres?", opciones:{ miku:"Casa tranquila 🌙", nino:"Cena elegante 🔥", ichika:"Cine 🎬", yotsuba:"Aventura 🌳", itsuki:"Biblioteca 📖" }},
+  {texto:"4. ¿Qué valoras más?", opciones:{ miku:"Lealtad", nino:"Pasión", ichika:"Diversión", yotsuba:"Alegría", itsuki:"Responsabilidad" }},
+  {texto:"5. ¿Cómo reaccionas en discusión?", opciones:{ miku:"Me quedo callado", nino:"Defiendo mi punto", ichika:"Bromeo", yotsuba:"Intento animar", itsuki:"Busco lógica" }},
+  {texto:"6. Tu color favorito es…", opciones:{ miku:"Azul", nino:"Morado", ichika:"Amarillo", yotsuba:"Verde", itsuki:"Rojo" }},
+  {texto:"7. Qué tipo de comida prefieres?", opciones:{ miku:"Sushi 🍣", nino:"Pasta 🍝", ichika:"Pizza 🍕", yotsuba:"Frutas 🍎", itsuki:"Ensaladas 🥗" }},
+  {texto:"8. Tu forma de relajarte", opciones:{ miku:"Leer un libro 📖", nino:"Cocinar algo rico 🍳", ichika:"Ver series 📺", yotsuba:"Salir a correr 🏃", itsuki:"Estudiar y organizar 🗂" }},
+  {texto:"9. ¿Cómo describirías tu estilo?", opciones:{ miku:"Clásico", nino:"Elegante", ichika:"Casual", yotsuba:"Deportivo", itsuki:"Ordenado" }},
+  {texto:"10. ¿Qué serie o anime prefieres?", opciones:{ miku:"Romance 🎶", nino:"Drama ❤️", ichika:"Comedia 😂", yotsuba:"Aventura 🌄", itsuki:"Educativo 📚" }},
+  {texto:"11. ¿Qué animal te representa?", opciones:{ miku:"Gato 🐱", nino:"Perro 🐶", ichika:"Búho 🦉", yotsuba:"Delfín 🐬", itsuki:"Águila 🦅" }},
+  {texto:"12. ¿Qué buscas en un amigo?", opciones:{ miku:"Lealtad", nino:"Protección", ichika:"Diversión", yotsuba:"Alegría", itsuki:"Responsabilidad" }}
+];
+
+let respondidas = 0;
+
+function cargarPreguntas(){
+  const contenedor = document.getElementById("quiz");
+  contenedor.innerHTML = '';
+  respondidas = 0;
+  actualizarProgreso();
+
+  preguntas.forEach(pregunta=>{
+    const p = document.createElement("p");
+    p.textContent = pregunta.texto;
+    contenedor.appendChild(p);
+    const grupo = document.createElement("div");
+
+    for(let personaje in pregunta.opciones){
+      const boton = document.createElement("button");
+      boton.textContent = pregunta.opciones[personaje];
+      boton.classList.add(personaje);
+      boton.addEventListener("click", ()=>{
+        if(!boton.disabled){
+          grupo.querySelectorAll("button").forEach(b=>{ b.disabled=true; b.classList.remove("selected"); });
+          boton.classList.add("selected");
+          puntos[personaje]++;
+          respondidas++;
+          actualizarProgreso();
+        }
+      });
+      grupo.appendChild(boton);
+    }
+
+    contenedor.appendChild(grupo);
+  });
+}
+
+function actualizarProgreso(){
+  const barra = document.getElementById("progresoBar");
+  barra.style.width = ((respondidas/preguntas.length)*100) + "%";
+}
+
+function mostrarResultado(){
+  let ganadora = ""; let mayor = 0;
+  for(let p in puntos){ if(puntos[p]>mayor){ mayor = puntos[p]; ganadora = p; } }
+  const resultado = document.getElementById("resultado");
+  if(mayor===0){ resultado.innerHTML = "<p>Responde al menos una pregunta primero 💡</p>"; return; }
+  resultado.innerHTML = `<h2>Tu compatibilidad más alta es con: ${datos[ganadora].nombre}</h2>
+  <img src="${datos[ganadora].img}" alt="${datos[ganadora].nombre}"><p>${datos[ganadora].descripcion}</p>`;
+}
+
+function reiniciarQuiz(){
+  for(let p in puntos) puntos[p]=0;
+  document.getElementById("resultado").innerHTML='';
+  cargarPreguntas();
+}
+
+document.getElementById("btnResultado").addEventListener("click", mostrarResultado);
+document.getElementById("btnReiniciar").addEventListener("click", reiniciarQuiz);
+
+cargarPreguntas();
+</script>
+</body>
+</html>
